@@ -480,8 +480,10 @@
       document.querySelectorAll(".shot.has-image").forEach(function (shot) {
         shot.addEventListener("mousedown", function (event) {
           if (event.button !== 0) return;
+          event.preventDefault();
           scrollX = window.scrollX;
           scrollY = window.scrollY;
+          console.log('[mousedown] Captured scrollY:', scrollY);
           var rugbyGallery = document.querySelector("#superkick .gallery-scroll");
           if (rugbyGallery) {
             rugbyScrollLeft = rugbyGallery.scrollLeft;
@@ -500,6 +502,7 @@
           if (event.target.tagName === "VIDEO" || event.target.closest("video")) {
             return;
           }
+          event.preventDefault();
           scrollX = window.scrollX;
           scrollY = window.scrollY;
           var rugbyGallery = document.querySelector("#superkick .gallery-scroll");
