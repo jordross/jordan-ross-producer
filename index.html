@@ -662,11 +662,17 @@
           }
           
           if (buttonToPrevent) {
-            buttonToPrevent.addEventListener("click", function preventClick(clickEvent) {
+            var cleanupTimeout;
+            var preventClick = function(clickEvent) {
+              clearTimeout(cleanupTimeout);
               clickEvent.preventDefault();
               clickEvent.stopPropagation();
               buttonToPrevent.removeEventListener("click", preventClick, true);
-            }, true);
+            };
+            buttonToPrevent.addEventListener("click", preventClick, true);
+            cleanupTimeout = setTimeout(function() {
+              buttonToPrevent.removeEventListener("click", preventClick, true);
+            }, 100);
           }
         }
         
