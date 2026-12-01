@@ -579,7 +579,7 @@ button.shot.has-image {
 }
 
 /* Horizontal scrolling gallery variant */
-.gallery-scroll {
+#superkick .gallery-scroll {
   display: flex;
   grid-template-columns: none;
   overflow-x: auto;
@@ -593,45 +593,42 @@ button.shot.has-image {
   scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
 
-.gallery-scroll::-webkit-scrollbar {
+#superkick .gallery-scroll::-webkit-scrollbar {
   height: 6px;
 }
 
-.gallery-scroll::-webkit-scrollbar-track {
+#superkick .gallery-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.gallery-scroll::-webkit-scrollbar-thumb {
+#superkick .gallery-scroll::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.2);
   border-radius: 3px;
 }
 
-.gallery-scroll::-webkit-scrollbar-thumb:hover {
+#superkick .gallery-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.3);
 }
 
-.gallery-scroll .shot {
-  flex: 0 0 auto;
+/* Override button width: 100% with higher specificity */
+#superkick .gallery-scroll .shot.has-image {
+  flex: 0 0 calc((100% - 0.85rem - 32px) / 2);
+  width: calc((100% - 0.85rem - 32px) / 2);
+  max-width: none;
   scroll-snap-align: start;
   scroll-snap-stop: normal;
-  width: 165px;
-  max-width: none;
 }
 
-@media (min-width: 521px) and (max-width: 840px) {
-  .gallery-scroll .shot {
-    width: 190px;
-  }
-}
-
+/* Desktop: 3 phones visible */
 @media (min-width: 841px) {
-  .gallery-scroll .shot {
-    width: 200px;
+  #superkick .gallery-scroll .shot.has-image {
+    flex: 0 0 calc((100% - (0.85rem * 2) - 32px) / 3);
+    width: calc((100% - (0.85rem * 2) - 32px) / 3);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gallery-scroll {
+  #superkick .gallery-scroll {
     scroll-behavior: auto;
     scroll-snap-type: none;
   }
