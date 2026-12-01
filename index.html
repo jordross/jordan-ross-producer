@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Jordan Ross — Game Producer</title>
-  <meta name="description" content="PMP-certified game producer in Vancouver. Case studies: SWAGFLIP, True Dirt, Freeride MTB." />
+  <meta name="description" content="PMP-certified game producer in Vancouver. Case studies: SWAGFLIP, True Dirt, Freeride MTB, Super Kick Rugby." />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -47,7 +47,7 @@
       <div class="wrap">
         <div class="section-head">
           <h2>Selected work</h2>
-          <p>Three production stories — ship, systems, sports.</p>
+          <p>Four production stories: ship, systems, sports, browser-first.</p>
         </div>
 
         <article class="project" id="swagflip">
@@ -197,6 +197,61 @@
           <h4>What this shows a studio</h4>
           <p>Sports passion plus current production ownership — and proof you can set a quality bar and a timeline when the team is small and every week counts.</p>
         </article>
+
+        <article class="project" id="superkick">
+          <div class="project-top">
+            <h3>Super Kick Rugby</h3>
+            <span class="badge shipped">Live / browser</span>
+          </div>
+          <p class="project-sub">Producer &amp; Developer · JR Studios · WebGL</p>
+
+          <div class="gallery gallery-phone gallery-scroll" aria-label="Super Kick Rugby screenshots">
+            <button type="button" class="shot has-image" aria-haspopup="dialog" aria-label="Enlarge: Place kick level 2, Adonis ball on red tee">
+              <img src="images/superkick/03.webp" alt="" draggable="false" />
+            </button>
+            <button type="button" class="shot has-image" aria-haspopup="dialog" aria-label="Enlarge: Drop Kick Challenge hop timing window">
+              <img src="images/superkick/04.webp" alt="" draggable="false" />
+            </button>
+            <button type="button" class="shot has-image" aria-haspopup="dialog" aria-label="Enlarge: Gear customization: tees, balls, effects, trails">
+              <img src="images/superkick/07.webp" alt="" draggable="false" />
+            </button>
+            <button type="button" class="shot has-image" aria-haspopup="dialog" aria-label="Enlarge: Goal celebration with confetti and level up">
+              <img src="images/superkick/05.webp" alt="" draggable="false" />
+            </button>
+            <button type="button" class="shot has-image" aria-haspopup="dialog" aria-label="Enlarge: Challenge mode deck: 43 unique drills, 37 of 129 stars earned">
+              <img src="images/superkick/06.webp" alt="" draggable="false" />
+            </button>
+            <button type="button" class="shot has-image" aria-haspopup="dialog" aria-label="Enlarge: Place Kick Challenge level 3 out wide, ball on tee">
+              <img src="images/superkick/02.webp" alt="" draggable="false" />
+            </button>
+            <button type="button" class="shot has-image" aria-haspopup="dialog" aria-label="Enlarge: Super Kick Rugby home screen showing Daily, Challenges, and modes">
+              <img src="images/superkick/01.webp" alt="" draggable="false" />
+            </button>
+          </div>
+
+          <dl class="meta-grid">
+            <div class="meta-item"><dt>Platform</dt><dd>Free browser play · no login</dd></div>
+            <div class="meta-item"><dt>Modes</dt><dd>Daily · 43 Challenges · 2 leaderboards · practice</dd></div>
+            <div class="meta-item"><dt>Devices</dt><dd>Phone · tablet · desktop</dd></div>
+          </dl>
+
+          <h4>The problem</h4>
+          <p>Build a live goal-kicking game (<a href="https://superkickrugby.com" target="_blank" rel="noopener">superkickrugby.com</a>) that plays instantly in the browser with mode and progression choices that feel complete at launch, not bare-minimum.</p>
+
+          <h4>What I owned</h4>
+          <ul>
+            <li>Scope and mode design — Daily five-kick ritual, Challenge mode (43 unique drills), two leaderboard modes (Place Kick Challenge and Drop Kick Challenge), free practice</li>
+            <li>Interaction model: drag-to-aim power and direction, tap-in-green for timing</li>
+            <li>Progression: unlockable tees, balls, effects, trails, turf; stars and XP that reward consistency</li>
+            <li>Iteration from playing the build — tightening timing windows, wind curves, difficulty ramps</li>
+          </ul>
+
+          <h4>How we ran it</h4>
+          <p>Iterated publicly: shipped the core loop live and refined based on actual play feel, not projected paper design. Each mode shipped when it was tight, not when a gantt chart said it should.</p>
+
+          <h4>What this shows a studio</h4>
+          <p>Production ownership on a live sports feature — scope decisions tied to what makes the game replayable, iteration driven by playing the build, and comfort shipping browser-first to reach players without install friction.</p>
+        </article>
       </div>
     </section>
 
@@ -335,6 +390,106 @@
         video.addEventListener("play", keepMuted);
         video.addEventListener("volumechange", keepMuted);
       });
+    })();
+
+    (function () {
+      var rugbyGallery = document.querySelector("#superkick .gallery-scroll");
+      if (!rugbyGallery) return;
+
+      var isDragging = false;
+      var startX = 0;
+      var startY = 0;
+      var scrollLeft = 0;
+      var hasMoved = false;
+      var dragThreshold = 10;
+      var pointerId = null;
+      var originalTarget = null;
+      var pointerType = null;
+      var hasCaptured = false;
+
+      rugbyGallery.addEventListener("dragstart", function (e) {
+        e.preventDefault();
+      });
+
+      rugbyGallery.addEventListener("pointerdown", function (e) {
+        if (!e.isPrimary) return;
+        
+        isDragging = true;
+        hasMoved = false;
+        hasCaptured = false;
+        pointerId = e.pointerId;
+        pointerType = e.pointerType;
+        originalTarget = e.target;
+        startX = e.pageX - rugbyGallery.offsetLeft;
+        startY = e.pageY;
+        scrollLeft = rugbyGallery.scrollLeft;
+        rugbyGallery.style.scrollSnapType = "none";
+      });
+
+      rugbyGallery.addEventListener("pointermove", function (e) {
+        if (!isDragging || e.pointerId !== pointerId) return;
+        
+        var x = e.pageX - rugbyGallery.offsetLeft;
+        var y = e.pageY;
+        var walkX = Math.abs(x - startX);
+        var walkY = Math.abs(y - startY);
+
+        if (walkX > dragThreshold || walkY > dragThreshold) {
+          hasMoved = true;
+        }
+
+        if (hasMoved && walkX > walkY) {
+          if (pointerType === "mouse" && !hasCaptured) {
+            try {
+              rugbyGallery.setPointerCapture(e.pointerId);
+              hasCaptured = true;
+            } catch (err) {}
+          }
+          
+          e.preventDefault();
+          var walk = x - startX;
+          rugbyGallery.scrollLeft = scrollLeft - walk;
+        }
+      }, { passive: false });
+
+      function endDrag(e) {
+        if (!isDragging || e.pointerId !== pointerId) return;
+        isDragging = false;
+        pointerId = null;
+        pointerType = null;
+        
+        if (hasCaptured) {
+          try {
+            rugbyGallery.releasePointerCapture(e.pointerId);
+          } catch (err) {}
+          hasCaptured = false;
+        }
+        
+        setTimeout(function () {
+          rugbyGallery.style.scrollSnapType = "";
+        }, 50);
+
+        if (hasMoved) {
+          var buttonToPrevent = originalTarget;
+          while (buttonToPrevent && !buttonToPrevent.classList.contains("shot")) {
+            buttonToPrevent = buttonToPrevent.parentElement;
+          }
+          
+          if (buttonToPrevent) {
+            buttonToPrevent.addEventListener("click", function preventClick(clickEvent) {
+              clickEvent.preventDefault();
+              clickEvent.stopPropagation();
+              buttonToPrevent.removeEventListener("click", preventClick, true);
+            }, true);
+          }
+        }
+        
+        originalTarget = null;
+      }
+
+      rugbyGallery.addEventListener("pointerup", endDrag);
+      rugbyGallery.addEventListener("pointercancel", endDrag);
+      rugbyGallery.addEventListener("lostpointercapture", endDrag);
     })();
   </script>
 </body>
