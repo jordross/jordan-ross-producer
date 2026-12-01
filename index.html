@@ -306,11 +306,15 @@
       <span>Production case studies for studio applications</span>
     </div>
   </footer>
-  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged screenshot">
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged media">
     <button type="button" class="lightbox-close" aria-label="Close">Close</button>
+    <button type="button" class="lightbox-prev" aria-label="Previous">‹</button>
+    <button type="button" class="lightbox-next" aria-label="Next">›</button>
+    <div class="lightbox-counter" aria-live="polite"></div>
     <figure class="lightbox-frame">
       <img id="lightbox-photo" alt="" />
       <img id="lightbox-logo" class="shot-logo" alt="" hidden />
+      <video id="lightbox-video" controls playsinline muted hidden></video>
     </figure>
   </div>
   <script>
@@ -320,14 +324,27 @@
       var overlay = document.getElementById("lightbox");
       var photo = document.getElementById("lightbox-photo");
       var logo = document.getElementById("lightbox-logo");
+      var video = document.getElementById("lightbox-video");
       var closeBtn = overlay.querySelector(".lightbox-close");
+      var prevBtn = overlay.querySelector(".lightbox-prev");
+      var nextBtn = overlay.querySelector(".lightbox-next");
+      var counter = overlay.querySelector(".lightbox-counter");
       var lastShot = null;
       var scrollX = 0;
       var scrollY = 0;
+      var rugbyScrollLeft = 0;
+      var currentItems = [];
+      var currentIndex = 0;
+      var touchStartX = 0;
+      var touchStartY = 0;
 
       function lockScroll() {
         scrollX = window.scrollX;
         scrollY = window.scrollY;
+        var rugbyGallery = document.querySelector("#superkick .gallery-scroll");
+        if (rugbyGallery) {
+          rugbyScrollLeft = rugbyGallery.scrollLeft;
+        }
         document.body.classList.add("lightbox-open");
         document.body.style.top = "-" + scrollY + "px";
       }
@@ -335,35 +352,130 @@
       function unlockScroll() {
         document.body.classList.remove("lightbox-open");
         document.body.style.top = "";
+        document.documentElement.style.scrollBehavior = "auto";
         window.scrollTo(scrollX, scrollY);
+        var rugbyGallery = document.querySelector("#superkick .gallery-scroll");
+        if (rugbyGallery) {
+          rugbyGallery.scrollLeft = rugbyScrollLeft;
+        }
+        requestAnimationFrame(function() {
+          document.documentElement.style.scrollBehavior = "";
+        });
+      }
+
+      function pauseCurrentVideo() {
+        if (!video.hidden && !video.paused) {
+          video.pause();
+          video.currentTime = 0;
+        }
+      }
+
+      function showItem(index) {
+        pauseCurrentVideo();
+        
+        var item = currentItems[index];
+        currentIndex = index;
+        
+        photo.hidden = true;
+        video.hidden = true;
+        logo.hidden = true;
+        
+        if (item.type === "video") {
+          video.src = item.src;
+          video.poster = item.poster || "";
+          video.hidden = false;
+          video.load();
+        } else {
+          photo.src = item.src;
+          photo.alt = item.alt || "";
+          photo.hidden = false;
+          if (item.logoSrc) {
+            logo.src = item.logoSrc;
+            logo.hidden = false;
+          }
+        }
+        
+        counter.textContent = (index + 1) + " / " + currentItems.length;
+        prevBtn.disabled = false;
+        nextBtn.disabled = false;
       }
 
       function closeLightbox() {
         if (overlay.hidden) return;
+        pauseCurrentVideo();
         overlay.hidden = true;
         photo.removeAttribute("src");
+        photo.hidden = false;
+        video.removeAttribute("src");
+        video.hidden = true;
         logo.removeAttribute("src");
         logo.hidden = true;
+        currentItems = [];
         unlockScroll();
-        if (lastShot) lastShot.focus();
+        if (lastShot) {
+          document.documentElement.style.scrollBehavior = "auto";
+          lastShot.focus({ preventScroll: true });
+          requestAnimationFrame(function() {
+            document.documentElement.style.scrollBehavior = "";
+          });
+        }
+      }
+
+      function navigate(direction) {
+        var newIndex = currentIndex + direction;
+        if (newIndex < 0) newIndex = currentItems.length - 1;
+        if (newIndex >= currentItems.length) newIndex = 0;
+        showItem(newIndex);
+      }
+
+      function buildMediaList(startElement) {
+        var items = [];
+        var project = startElement.closest(".project");
+        if (!project) return items;
+        
+        var shots = project.querySelectorAll(".shot.has-image");
+        shots.forEach(function(shot) {
+          var img = shot.querySelector("img:first-of-type");
+          var mark = shot.querySelector(".shot-logo");
+          if (img) {
+            items.push({
+              type: "image",
+              src: img.currentSrc || img.src,
+              alt: shot.getAttribute("aria-label") || "",
+              logoSrc: mark ? (mark.currentSrc || mark.src) : null,
+              element: shot
+            });
+          }
+        });
+        
+        var videoFrames = project.querySelectorAll(".video-frame video");
+        videoFrames.forEach(function(vid, idx) {
+          var insertIndex = idx === 0 ? 0 : items.length;
+          items.splice(insertIndex, 0, {
+            type: "video",
+            src: vid.querySelector("source") ? vid.querySelector("source").src : vid.src,
+            poster: vid.poster || "",
+            alt: vid.getAttribute("aria-label") || "Video",
+            element: vid.closest(".video-frame")
+          });
+        });
+        
+        return items;
       }
 
       function openShot(shot) {
-        var img = shot.querySelector("img:first-of-type");
-        var mark = shot.querySelector(".shot-logo");
-        if (!img) return;
         lastShot = shot;
-        photo.src = img.currentSrc || img.src;
-        photo.alt = shot.getAttribute("aria-label") || "";
-        if (mark) {
-          logo.src = mark.currentSrc || mark.src;
-          logo.hidden = false;
-        } else {
-          logo.removeAttribute("src");
-          logo.hidden = true;
-        }
+        currentItems = buildMediaList(shot);
+        if (currentItems.length === 0) return;
+        
+        var startIndex = currentItems.findIndex(function(item) {
+          return item.element === shot || item.element === shot.closest(".video-frame");
+        });
+        if (startIndex === -1) startIndex = 0;
+        
         lockScroll();
         overlay.hidden = false;
+        showItem(startIndex);
         closeBtn.focus();
       }
 
@@ -374,14 +486,52 @@
         });
       });
 
+      document.querySelectorAll(".video-frame").forEach(function (frame) {
+        frame.style.cursor = "pointer";
+        frame.addEventListener("click", function (event) {
+          if (event.target.tagName === "VIDEO" || event.target.closest("video")) {
+            return;
+          }
+          event.preventDefault();
+          openShot(frame);
+        });
+      });
+
       closeBtn.addEventListener("click", closeLightbox);
+      prevBtn.addEventListener("click", function() { navigate(-1); });
+      nextBtn.addEventListener("click", function() { navigate(1); });
 
       overlay.addEventListener("click", function (event) {
         if (event.target === overlay) closeLightbox();
       });
 
       document.addEventListener("keydown", function (event) {
+        if (overlay.hidden) return;
         if (event.key === "Escape") closeLightbox();
+        if (event.key === "ArrowLeft") { event.preventDefault(); navigate(-1); }
+        if (event.key === "ArrowRight") { event.preventDefault(); navigate(1); }
+      });
+
+      overlay.addEventListener("touchstart", function(e) {
+        if (e.target !== overlay && !e.target.closest(".lightbox-frame")) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      });
+
+      overlay.addEventListener("touchend", function(e) {
+        if (e.target !== overlay && !e.target.closest(".lightbox-frame")) return;
+        var touchEndX = e.changedTouches[0].clientX;
+        var touchEndY = e.changedTouches[0].clientY;
+        var deltaX = touchEndX - touchStartX;
+        var deltaY = touchEndY - touchStartY;
+        
+        if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+          if (deltaX > 0) {
+            navigate(-1);
+          } else {
+            navigate(1);
+          }
+        }
       });
     })();
 
