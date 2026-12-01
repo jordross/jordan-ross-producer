@@ -281,6 +281,25 @@ section { padding: 2.25rem 0 1rem; }
   padding-left: 0.35rem;
 }
 
+.project-result {
+  color: var(--soft);
+  font-size: 1rem;
+  margin: 0 0 0.65rem;
+  padding-left: 0.35rem;
+  line-height: 1.6;
+}
+
+.project-links {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: 0 0 1.15rem;
+  padding-left: 0.35rem;
+}
+
+.project-links a {
+  color: var(--accent-2);
+}
+
 .gallery {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
