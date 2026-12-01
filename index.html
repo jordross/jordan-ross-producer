@@ -339,14 +339,7 @@
       var touchStartY = 0;
 
       function lockScroll() {
-        scrollX = window.scrollX;
-        scrollY = window.scrollY;
-        console.log('[lockScroll] Saving scrollY:', scrollY);
-        var rugbyGallery = document.querySelector("#superkick .gallery-scroll");
-        if (rugbyGallery) {
-          rugbyScrollLeft = rugbyGallery.scrollLeft;
-          console.log('[lockScroll] Saving rugbyScrollLeft:', rugbyScrollLeft);
-        }
+        console.log('[lockScroll] Using scrollY:', scrollY, 'rugbyScrollLeft:', rugbyScrollLeft);
         document.body.classList.add("lightbox-open");
         document.body.style.top = "-" + scrollY + "px";
       }
@@ -485,6 +478,15 @@
       }
 
       document.querySelectorAll(".shot.has-image").forEach(function (shot) {
+        shot.addEventListener("mousedown", function (event) {
+          if (event.button !== 0) return;
+          scrollX = window.scrollX;
+          scrollY = window.scrollY;
+          var rugbyGallery = document.querySelector("#superkick .gallery-scroll");
+          if (rugbyGallery) {
+            rugbyScrollLeft = rugbyGallery.scrollLeft;
+          }
+        });
         shot.addEventListener("click", function (event) {
           event.preventDefault();
           openShot(shot);
@@ -493,6 +495,18 @@
 
       document.querySelectorAll(".video-frame").forEach(function (frame) {
         frame.style.cursor = "pointer";
+        frame.addEventListener("mousedown", function (event) {
+          if (event.button !== 0) return;
+          if (event.target.tagName === "VIDEO" || event.target.closest("video")) {
+            return;
+          }
+          scrollX = window.scrollX;
+          scrollY = window.scrollY;
+          var rugbyGallery = document.querySelector("#superkick .gallery-scroll");
+          if (rugbyGallery) {
+            rugbyScrollLeft = rugbyGallery.scrollLeft;
+          }
+        });
         frame.addEventListener("click", function (event) {
           if (event.target.tagName === "VIDEO" || event.target.closest("video")) {
             return;
