@@ -403,6 +403,11 @@
       var hasMoved = false;
       var dragThreshold = 10;
       var pointerId = null;
+      var originalTarget = null;
+
+      rugbyGallery.addEventListener("dragstart", function (e) {
+        e.preventDefault();
+      });
 
       rugbyGallery.addEventListener("pointerdown", function (e) {
         if (!e.isPrimary) return;
@@ -410,6 +415,7 @@
         isDragging = true;
         hasMoved = false;
         pointerId = e.pointerId;
+        originalTarget = e.target;
         startX = e.pageX - rugbyGallery.offsetLeft;
         startY = e.pageY;
         scrollLeft = rugbyGallery.scrollLeft;
@@ -418,10 +424,6 @@
         try {
           rugbyGallery.setPointerCapture(e.pointerId);
         } catch (err) {}
-        
-        if (e.pointerType === "mouse") {
-          e.preventDefault();
-        }
       });
 
       rugbyGallery.addEventListener("pointermove", function (e) {
@@ -457,13 +459,21 @@
         }, 50);
 
         if (hasMoved) {
-          e.preventDefault();
-          e.target.addEventListener("click", function preventClick(clickEvent) {
-            clickEvent.preventDefault();
-            clickEvent.stopPropagation();
-            e.target.removeEventListener("click", preventClick, true);
-          }, true);
+          var buttonToPrevent = originalTarget;
+          while (buttonToPrevent && !buttonToPrevent.classList.contains("shot")) {
+            buttonToPrevent = buttonToPrevent.parentElement;
+          }
+          
+          if (buttonToPrevent) {
+            buttonToPrevent.addEventListener("click", function preventClick(clickEvent) {
+              clickEvent.preventDefault();
+              clickEvent.stopPropagation();
+              buttonToPrevent.removeEventListener("click", preventClick, true);
+            }, true);
+          }
         }
+        
+        originalTarget = null;
       }
 
       rugbyGallery.addEventListener("pointerup", endDrag);
