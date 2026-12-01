@@ -339,13 +339,11 @@
       var touchStartY = 0;
 
       function lockScroll() {
-        console.log('[lockScroll] Using scrollY:', scrollY, 'rugbyScrollLeft:', rugbyScrollLeft);
         document.body.classList.add("lightbox-open");
         document.body.style.top = "-" + scrollY + "px";
       }
 
       function unlockScroll() {
-        console.log('[unlockScroll] Restoring to scrollY:', scrollY, 'rugbyScrollLeft:', rugbyScrollLeft);
         var htmlEl = document.documentElement;
         var originalBehavior = htmlEl.style.scrollBehavior;
         htmlEl.style.scrollBehavior = "auto";
@@ -353,9 +351,7 @@
         document.body.classList.remove("lightbox-open");
         document.body.style.top = "";
         
-        console.log('[unlockScroll] Before scrollTo, current scrollY:', window.scrollY);
         window.scrollTo(scrollX, scrollY);
-        console.log('[unlockScroll] After scrollTo, current scrollY:', window.scrollY);
         
         var rugbyGallery = document.querySelector("#superkick .gallery-scroll");
         if (rugbyGallery) {
@@ -364,7 +360,6 @@
         
         setTimeout(function() {
           htmlEl.style.scrollBehavior = originalBehavior;
-          console.log('[unlockScroll] After timeout, final scrollY:', window.scrollY);
         }, 0);
       }
 
@@ -483,7 +478,6 @@
           event.preventDefault();
           scrollX = window.scrollX;
           scrollY = window.scrollY;
-          console.log('[mousedown] Captured scrollY:', scrollY);
           var rugbyGallery = document.querySelector("#superkick .gallery-scroll");
           if (rugbyGallery) {
             rugbyScrollLeft = rugbyGallery.scrollLeft;
