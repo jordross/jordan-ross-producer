@@ -391,6 +391,68 @@
         video.addEventListener("volumechange", keepMuted);
       });
     })();
+
+    (function () {
+      var rugbyGallery = document.querySelector("#superkick .gallery-scroll");
+      if (!rugbyGallery) return;
+
+      var isDragging = false;
+      var startX = 0;
+      var startY = 0;
+      var scrollLeft = 0;
+      var hasMoved = false;
+      var dragThreshold = 10;
+
+      rugbyGallery.addEventListener("pointerdown", function (e) {
+        isDragging = true;
+        hasMoved = false;
+        startX = e.pageX - rugbyGallery.offsetLeft;
+        startY = e.pageY;
+        scrollLeft = rugbyGallery.scrollLeft;
+        rugbyGallery.style.scrollSnapType = "none";
+      });
+
+      rugbyGallery.addEventListener("pointermove", function (e) {
+        if (!isDragging) return;
+        
+        var x = e.pageX - rugbyGallery.offsetLeft;
+        var y = e.pageY;
+        var walkX = Math.abs(x - startX);
+        var walkY = Math.abs(y - startY);
+
+        if (walkX > dragThreshold || walkY > dragThreshold) {
+          hasMoved = true;
+        }
+
+        if (hasMoved && walkX > walkY) {
+          e.preventDefault();
+          var walk = x - startX;
+          rugbyGallery.scrollLeft = scrollLeft - walk;
+        }
+      });
+
+      function endDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        
+        setTimeout(function () {
+          rugbyGallery.style.scrollSnapType = "";
+        }, 50);
+
+        if (hasMoved) {
+          e.preventDefault();
+          e.target.addEventListener("click", function preventClick(clickEvent) {
+            clickEvent.preventDefault();
+            clickEvent.stopPropagation();
+            e.target.removeEventListener("click", preventClick, true);
+          }, true);
+        }
+      }
+
+      rugbyGallery.addEventListener("pointerup", endDrag);
+      rugbyGallery.addEventListener("pointercancel", endDrag);
+      rugbyGallery.addEventListener("pointerleave", endDrag);
+    })();
   </script>
 </body>
 </html>

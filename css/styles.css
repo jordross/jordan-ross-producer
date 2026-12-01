@@ -591,6 +591,14 @@ button.shot.has-image {
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  touch-action: pan-x pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+#superkick .gallery-scroll:active {
+  cursor: grabbing;
+  scroll-snap-type: none;
 }
 
 #superkick .gallery-scroll::-webkit-scrollbar {
