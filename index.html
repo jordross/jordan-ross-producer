@@ -404,6 +404,8 @@
       var dragThreshold = 10;
       var pointerId = null;
       var originalTarget = null;
+      var pointerType = null;
+      var hasCaptured = false;
 
       rugbyGallery.addEventListener("dragstart", function (e) {
         e.preventDefault();
@@ -414,16 +416,14 @@
         
         isDragging = true;
         hasMoved = false;
+        hasCaptured = false;
         pointerId = e.pointerId;
+        pointerType = e.pointerType;
         originalTarget = e.target;
         startX = e.pageX - rugbyGallery.offsetLeft;
         startY = e.pageY;
         scrollLeft = rugbyGallery.scrollLeft;
         rugbyGallery.style.scrollSnapType = "none";
-        
-        try {
-          rugbyGallery.setPointerCapture(e.pointerId);
-        } catch (err) {}
       });
 
       rugbyGallery.addEventListener("pointermove", function (e) {
@@ -439,6 +439,13 @@
         }
 
         if (hasMoved && walkX > walkY) {
+          if (pointerType === "mouse" && !hasCaptured) {
+            try {
+              rugbyGallery.setPointerCapture(e.pointerId);
+              hasCaptured = true;
+            } catch (err) {}
+          }
+          
           e.preventDefault();
           var walk = x - startX;
           rugbyGallery.scrollLeft = scrollLeft - walk;
@@ -449,10 +456,14 @@
         if (!isDragging || e.pointerId !== pointerId) return;
         isDragging = false;
         pointerId = null;
+        pointerType = null;
         
-        try {
-          rugbyGallery.releasePointerCapture(e.pointerId);
-        } catch (err) {}
+        if (hasCaptured) {
+          try {
+            rugbyGallery.releasePointerCapture(e.pointerId);
+          } catch (err) {}
+          hasCaptured = false;
+        }
         
         setTimeout(function () {
           rugbyGallery.style.scrollSnapType = "";
