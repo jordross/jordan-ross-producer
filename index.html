@@ -350,17 +350,23 @@
       }
 
       function unlockScroll() {
+        var htmlEl = document.documentElement;
+        var originalBehavior = htmlEl.style.scrollBehavior;
+        htmlEl.style.scrollBehavior = "auto";
+        
         document.body.classList.remove("lightbox-open");
         document.body.style.top = "";
-        document.documentElement.style.scrollBehavior = "auto";
+        
         window.scrollTo(scrollX, scrollY);
+        
         var rugbyGallery = document.querySelector("#superkick .gallery-scroll");
         if (rugbyGallery) {
           rugbyGallery.scrollLeft = rugbyScrollLeft;
         }
-        requestAnimationFrame(function() {
-          document.documentElement.style.scrollBehavior = "";
-        });
+        
+        setTimeout(function() {
+          htmlEl.style.scrollBehavior = originalBehavior;
+        }, 0);
       }
 
       function pauseCurrentVideo() {
@@ -413,11 +419,9 @@
         currentItems = [];
         unlockScroll();
         if (lastShot) {
-          document.documentElement.style.scrollBehavior = "auto";
-          lastShot.focus({ preventScroll: true });
-          requestAnimationFrame(function() {
-            document.documentElement.style.scrollBehavior = "";
-          });
+          setTimeout(function() {
+            lastShot.focus({ preventScroll: true });
+          }, 10);
         }
       }
 
