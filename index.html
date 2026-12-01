@@ -207,25 +207,25 @@
 
           <div class="gallery gallery-phone gallery-scroll" aria-label="Super Kick Rugby screenshots">
             <button type="button" class="shot has-image" aria-haspopup="dialog" aria-label="Enlarge: Place kick level 2, Adonis ball on red tee">
-              <img src="images/superkick/03.webp" alt="" />
+              <img src="images/superkick/03.webp" alt="" draggable="false" />
             </button>
             <button type="button" class="shot has-image" aria-haspopup="dialog" aria-label="Enlarge: Drop Kick Challenge hop timing window">
-              <img src="images/superkick/04.webp" alt="" />
+              <img src="images/superkick/04.webp" alt="" draggable="false" />
             </button>
             <button type="button" class="shot has-image" aria-haspopup="dialog" aria-label="Enlarge: Gear customization: tees, balls, effects, trails">
-              <img src="images/superkick/07.webp" alt="" />
+              <img src="images/superkick/07.webp" alt="" draggable="false" />
             </button>
             <button type="button" class="shot has-image" aria-haspopup="dialog" aria-label="Enlarge: Goal celebration with confetti and level up">
-              <img src="images/superkick/05.webp" alt="" />
+              <img src="images/superkick/05.webp" alt="" draggable="false" />
             </button>
             <button type="button" class="shot has-image" aria-haspopup="dialog" aria-label="Enlarge: Challenges deck showing 37 of 129 stars">
-              <img src="images/superkick/06.webp" alt="" />
+              <img src="images/superkick/06.webp" alt="" draggable="false" />
             </button>
             <button type="button" class="shot has-image" aria-haspopup="dialog" aria-label="Enlarge: Place Kick Challenge level 3 out wide, ball on tee">
-              <img src="images/superkick/02.webp" alt="" />
+              <img src="images/superkick/02.webp" alt="" draggable="false" />
             </button>
             <button type="button" class="shot has-image" aria-haspopup="dialog" aria-label="Enlarge: Super Kick Rugby home screen showing Daily, Challenges, and modes">
-              <img src="images/superkick/01.webp" alt="" />
+              <img src="images/superkick/01.webp" alt="" draggable="false" />
             </button>
           </div>
 
@@ -402,18 +402,30 @@
       var scrollLeft = 0;
       var hasMoved = false;
       var dragThreshold = 10;
+      var pointerId = null;
 
       rugbyGallery.addEventListener("pointerdown", function (e) {
+        if (!e.isPrimary) return;
+        
         isDragging = true;
         hasMoved = false;
+        pointerId = e.pointerId;
         startX = e.pageX - rugbyGallery.offsetLeft;
         startY = e.pageY;
         scrollLeft = rugbyGallery.scrollLeft;
         rugbyGallery.style.scrollSnapType = "none";
+        
+        try {
+          rugbyGallery.setPointerCapture(e.pointerId);
+        } catch (err) {}
+        
+        if (e.pointerType === "mouse") {
+          e.preventDefault();
+        }
       });
 
       rugbyGallery.addEventListener("pointermove", function (e) {
-        if (!isDragging) return;
+        if (!isDragging || e.pointerId !== pointerId) return;
         
         var x = e.pageX - rugbyGallery.offsetLeft;
         var y = e.pageY;
@@ -429,11 +441,16 @@
           var walk = x - startX;
           rugbyGallery.scrollLeft = scrollLeft - walk;
         }
-      });
+      }, { passive: false });
 
       function endDrag(e) {
-        if (!isDragging) return;
+        if (!isDragging || e.pointerId !== pointerId) return;
         isDragging = false;
+        pointerId = null;
+        
+        try {
+          rugbyGallery.releasePointerCapture(e.pointerId);
+        } catch (err) {}
         
         setTimeout(function () {
           rugbyGallery.style.scrollSnapType = "";
@@ -451,7 +468,7 @@
 
       rugbyGallery.addEventListener("pointerup", endDrag);
       rugbyGallery.addEventListener("pointercancel", endDrag);
-      rugbyGallery.addEventListener("pointerleave", endDrag);
+      rugbyGallery.addEventListener("lostpointercapture", endDrag);
     })();
   </script>
 </body>

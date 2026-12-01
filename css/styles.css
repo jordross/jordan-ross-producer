@@ -601,6 +601,14 @@ button.shot.has-image {
   scroll-snap-type: none;
 }
 
+#superkick .gallery-scroll img {
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
+  user-drag: none;
+}
+
 #superkick .gallery-scroll::-webkit-scrollbar {
   height: 6px;
 }
